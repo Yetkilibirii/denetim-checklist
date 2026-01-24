@@ -1,0 +1,405 @@
+{
+  "id": "swiftui-performance-audit",
+  "name": "SwiftUI View Performance Audit",
+  "version": "1.0.0",
+  "description": "Audit SwiftUI view performance end-to-end, from instrumentation and baselining to root-cause analysis and concrete remediation steps.",
+  "author": "Denetim Checklist",
+  "tags": ["swiftui", "performance", "ios", "audit", "instruments"],
+  "weeklyInstalls": 160,
+  "workflow": {
+    "decisionTree": [
+      {
+        "condition": "User provides code",
+        "action": "Start with Code-First Review",
+        "nextPhase": "code-first-review"
+      },
+      {
+        "condition": "User only describes symptoms",
+        "action": "Ask for minimal code/context, then do Code-First Review",
+        "nextPhase": "code-first-review"
+      },
+      {
+        "condition": "Code review is inconclusive",
+        "action": "Go to Guide the User to Profile and ask for a trace or screenshots",
+        "nextPhase": "guide-profiling"
+      }
+    ],
+    "phases": [
+      {
+        "id": "code-first-review",
+        "name": "1. Code-First Review",
+        "description": "Review provided code to identify performance issues",
+        "collect": [
+          "Target view/feature code",
+          "Data flow: state, environment, observable models",
+          "Symptoms and reproduction steps"
+        ],
+        "focusAreas": [
+          "View invalidation storms from broad state changes",
+          "Unstable identity in lists (id churn, UUID() per render)",
+          "Heavy work in body (formatting, sorting, image decoding)",
+          "Layout thrash (deep stacks, GeometryReader, preference chains)",
+          "Large images without downsampling or resizing",
+          "Over-animated hierarchies (implicit animations on large trees)"
+        ],
+        "steps": [
+          {
+            "instruction": "Collect target view/feature code",
+            "details": "Request the specific SwiftUI view code that exhibits performance issues"
+          },
+          {
+            "instruction": "Analyze data flow patterns",
+            "details": "Review @State, @Binding, @Environment, @Observable, @ObservedObject usage",
+            "checklist": [
+              "Check for @Observable or @ObservedObject at root level",
+              "Identify state dependencies in view hierarchy",
+              "Look for unnecessary environment object passing"
+            ]
+          },
+          {
+            "instruction": "Document symptoms and reproduction steps",
+            "details": "Get clear reproduction steps: scroll, navigation, animation triggers"
+          },
+          {
+            "instruction": "Identify view invalidation patterns",
+            "checklist": [
+              "Check if state changes trigger broad view updates",
+              "Look for parent state affecting many child views",
+              "Identify unnecessary @Published properties"
+            ]
+          },
+          {
+            "instruction": "Review list identity stability",
+            "checklist": [
+              "Check ForEach id: parameter usage",
+              "Look for UUID() or .self on non-stable types",
+              "Verify Identifiable conformance"
+            ]
+          },
+          {
+            "instruction": "Audit body computation cost",
+            "checklist": [
+              "Look for formatters created in body",
+              "Check for sorting/filtering in body or ForEach",
+              "Identify image decoding in body"
+            ]
+          }
+        ],
+        "outputs": [
+          "Likely root causes with code references",
+          "Suggested fixes and refactors",
+          "Minimal repro or instrumentation suggestion if needed"
+        ]
+      },
+      {
+        "id": "guide-profiling",
+        "name": "2. Guide the User to Profile",
+        "description": "Help user collect performance data with Instruments",
+        "steps": [
+          {
+            "instruction": "Set up Instruments capture",
+            "details": "Use the SwiftUI template in Instruments (Release build)",
+            "checklist": [
+              "Open Instruments from Xcode (Product > Profile or Cmd+I)",
+              "Select SwiftUI template",
+              "Ensure Release build configuration",
+              "Connect target device or simulator"
+            ]
+          },
+          {
+            "instruction": "Reproduce the exact interaction",
+            "details": "Perform the specific action that causes performance issues",
+            "checklist": [
+              "Start recording in Instruments",
+              "Perform scroll interaction if scrolling issue",
+              "Perform navigation if navigation issue",
+              "Trigger animation if animation issue",
+              "Stop recording after reproducing"
+            ]
+          },
+          {
+            "instruction": "Capture relevant data",
+            "details": "Capture SwiftUI timeline and Time Profiler",
+            "checklist": [
+              "Enable SwiftUI lane in timeline",
+              "Enable Time Profiler instrument",
+              "Capture View Body invocations",
+              "Note frame drops and hitches"
+            ]
+          },
+          {
+            "instruction": "Export or screenshot results",
+            "details": "Export the trace or take screenshots of relevant lanes and call tree"
+          }
+        ],
+        "outputs": [
+          "Trace export or screenshots of SwiftUI lanes + Time Profiler call tree",
+          "Device/OS/build configuration"
+        ]
+      },
+      {
+        "id": "analyze-diagnose",
+        "name": "3. Analyze and Diagnose",
+        "description": "Analyze collected data to identify root causes",
+        "focusAreas": [
+          "View invalidation storms from broad state changes",
+          "Unstable identity in lists (id churn, UUID() per render)",
+          "Heavy work in body (formatting, sorting, image decoding)",
+          "Layout thrash (deep stacks, GeometryReader, preference chains)",
+          "Large images without downsampling or resizing",
+          "Over-animated hierarchies (implicit animations on large trees)"
+        ],
+        "steps": [
+          {
+            "instruction": "Review SwiftUI timeline",
+            "checklist": [
+              "Identify excessive View Body evaluations",
+              "Look for unexpected view updates",
+              "Check body evaluation duration"
+            ]
+          },
+          {
+            "instruction": "Analyze Time Profiler call tree",
+            "checklist": [
+              "Find hot paths in view body",
+              "Identify expensive operations on main thread",
+              "Look for image decoding or layout operations"
+            ]
+          },
+          {
+            "instruction": "Correlate with frame drops",
+            "checklist": [
+              "Match hitches with view updates",
+              "Identify 16ms budget violations",
+              "Note memory pressure indicators"
+            ]
+          },
+          {
+            "instruction": "Prioritize issues by impact",
+            "details": "Order findings by severity and frequency"
+          }
+        ],
+        "outputs": [
+          "Summary of findings with evidence from traces/logs",
+          "Prioritized list of issues"
+        ]
+      },
+      {
+        "id": "remediate",
+        "name": "4. Remediate",
+        "description": "Apply targeted fixes for identified issues",
+        "steps": [
+          {
+            "instruction": "Narrow state scope",
+            "details": "Move @State/@Observable closer to leaf views",
+            "checklist": [
+              "Push state down to smallest affected subtree",
+              "Split large @Observable into focused models",
+              "Use @State for local-only state"
+            ]
+          },
+          {
+            "instruction": "Stabilize identities",
+            "details": "Ensure stable IDs for ForEach and lists",
+            "checklist": [
+              "Use stable unique identifiers",
+              "Implement Identifiable with persistent ID",
+              "Avoid UUID() or \\\\self for mutable data"
+            ]
+          },
+          {
+            "instruction": "Move heavy work out of body",
+            "details": "Precompute, cache, or use @State for expensive operations",
+            "checklist": [
+              "Cache formatters as static or in model",
+              "Precompute sorted/filtered collections",
+              "Decode images off main thread"
+            ]
+          },
+          {
+            "instruction": "Optimize expensive subtrees",
+            "details": "Use equatable() or value wrappers for expensive views",
+            "checklist": [
+              "Apply .equatable() modifier where beneficial",
+              "Wrap expensive views with Equatable conformance",
+              "Consider custom EquatableView wrapper"
+            ]
+          },
+          {
+            "instruction": "Optimize image handling",
+            "details": "Downsample images before rendering",
+            "checklist": [
+              "Use ImageIO for downsampling",
+              "Decode to target display size",
+              "Cache decoded images appropriately"
+            ]
+          },
+          {
+            "instruction": "Reduce layout complexity",
+            "details": "Use fixed sizing where possible",
+            "checklist": [
+              "Avoid deep GeometryReader nesting",
+              "Minimize preference key chains",
+              "Use fixed frame sizes when layout is known"
+            ]
+          }
+        ],
+        "outputs": [
+          "Applied fixes with code changes",
+          "Refactored architecture if needed"
+        ]
+      },
+      {
+        "id": "verify",
+        "name": "5. Verify",
+        "description": "Confirm improvements with measurement",
+        "steps": [
+          {
+            "instruction": "Re-run the same capture",
+            "details": "Reproduce the exact same interaction as baseline"
+          },
+          {
+            "instruction": "Compare with baseline metrics",
+            "checklist": [
+              "Compare CPU usage",
+              "Compare frame drop count",
+              "Compare memory peak",
+              "Compare body evaluation count"
+            ]
+          },
+          {
+            "instruction": "Document improvements",
+            "details": "Summarize the delta in metrics"
+          }
+        ],
+        "outputs": [
+          "Before/after metrics comparison",
+          "Verification of fix effectiveness"
+        ]
+      }
+    ]
+  },
+  "codeSmells": [
+    {
+      "id": "expensive-formatters-in-body",
+      "name": "Expensive Formatters in Body",
+      "description": "Creating formatters inside view body causes slow allocations on every render",
+      "severity": "high",
+      "pattern": {
+        "description": "NumberFormatter or MeasurementFormatter instantiated in body",
+        "example": "var body: some View {\n    let number = NumberFormatter() // slow allocation\n    let measure = MeasurementFormatter() // slow allocation\n    Text(measure.string(from: .init(value: meters, unit: .meters)))\n}"
+      },
+      "fix": {
+        "description": "Cache formatters in a model or dedicated helper",
+        "example": "final class DistanceFormatter {\n    static let shared = DistanceFormatter()\n    let number = NumberFormatter()\n    let measure = MeasurementFormatter()\n}"
+      }
+    },
+    {
+      "id": "heavy-computed-properties",
+      "name": "Computed Properties with Heavy Work",
+      "description": "Computed properties that filter, sort, or process data run on every body evaluation",
+      "severity": "high",
+      "pattern": {
+        "description": "Computed property doing expensive work",
+        "example": "var filtered: [Item] {\n    items.filter { $0.isEnabled } // runs on every body eval\n}"
+      },
+      "fix": {
+        "description": "Precompute or cache on change using @State",
+        "example": "@State private var filtered: [Item] = []\n// update filtered when inputs change"
+      }
+    },
+    {
+      "id": "sorting-in-body",
+      "name": "Sorting/Filtering in Body or ForEach",
+      "description": "Sorting or filtering collections inline causes work on every render",
+      "severity": "high",
+      "pattern": {
+        "description": "Sorting inside List or ForEach",
+        "example": "List {\n    ForEach(items.sorted(by: sortRule)) { item in\n        Row(item)\n    }\n}"
+      },
+      "fix": {
+        "description": "Sort once before view updates",
+        "example": "let sortedItems = items.sorted(by: sortRule)"
+      }
+    },
+    {
+      "id": "inline-filtering",
+      "name": "Inline Filtering in ForEach",
+      "description": "Filtering inline in ForEach runs on every body evaluation",
+      "severity": "medium",
+      "pattern": {
+        "description": "Filter call inside ForEach",
+        "example": "ForEach(items.filter { $0.isEnabled }) { item in\n    Row(item)\n}"
+      },
+      "fix": {
+        "description": "Use prefiltered collection with stable identity",
+        "example": "let enabledItems = items.filter { $0.isEnabled }\nForEach(enabledItems) { item in\n    Row(item)\n}"
+      }
+    },
+    {
+      "id": "unstable-identity",
+      "name": "Unstable Identity",
+      "description": "Using \\.self for non-stable values causes view churn",
+      "severity": "critical",
+      "pattern": {
+        "description": "Using id: \\.self for non-hashable or mutable types",
+        "example": "ForEach(items, id: \\.self) { item in\n    Row(item)\n}"
+      },
+      "fix": {
+        "description": "Use stable unique identifier",
+        "example": "ForEach(items, id: \\.id) { item in\n    Row(item)\n}\n// or conform to Identifiable"
+      }
+    },
+    {
+      "id": "main-thread-image-decoding",
+      "name": "Image Decoding on Main Thread",
+      "description": "Decoding images synchronously blocks the main thread",
+      "severity": "critical",
+      "pattern": {
+        "description": "UIImage created from data in view",
+        "example": "Image(uiImage: UIImage(data: data)!)"
+      },
+      "fix": {
+        "description": "Decode and downsample off main thread, store result",
+        "example": "// Use ImageIO for efficient downsampling\n// Decode in background task\n// Store decoded UIImage in cache"
+      }
+    },
+    {
+      "id": "broad-observable-dependencies",
+      "name": "Broad Dependencies in Observable Models",
+      "description": "Large @Observable models cause many views to update unnecessarily",
+      "severity": "high",
+      "pattern": {
+        "description": "View depending on computed property from large model",
+        "example": "@Observable class Model {\n    var items: [Item] = []\n}\n\nvar body: some View {\n    Row(isFavorite: model.items.contains(item))\n}"
+      },
+      "fix": {
+        "description": "Use granular view models or per-item state to reduce update fan-out",
+        "example": "// Split into focused models\n// Use per-item @State or @Bindable\n// Derive state at appropriate scope"
+      }
+    }
+  ],
+  "references": [
+    {
+      "title": "Optimizing SwiftUI performance with Instruments",
+      "path": "references/optimizing-swiftui-performance-instruments.md"
+    },
+    {
+      "title": "Understanding and improving SwiftUI performance",
+      "path": "references/understanding-improving-swiftui-performance.md"
+    },
+    {
+      "title": "Understanding hangs in your app",
+      "path": "references/understanding-hangs-in-your-app.md"
+    },
+    {
+      "title": "Demystify SwiftUI performance (WWDC23)",
+      "path": "references/demystify-swiftui-performance-wwdc23.md"
+    }
+  ],
+  "outputs": {
+    "metricsTable": true,
+    "issueRanking": true,
+    "fixProposals": true
+  }
+}

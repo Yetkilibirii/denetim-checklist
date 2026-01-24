@@ -1,0 +1,73 @@
+{
+  "id": "your-plugin-id",
+  "name": "Your Plugin Name",
+  "version": "1.0.0",
+  "description": "Brief description of what this plugin audits",
+  "author": "Your Name",
+  "tags": ["tag1", "tag2"],
+  "workflow": {
+    "decisionTree": [
+      {
+        "condition": "Condition that determines entry point",
+        "action": "Action to take",
+        "nextPhase": "phase-id"
+      }
+    ],
+    "phases": [
+      {
+        "id": "phase-id",
+        "name": "1. Phase Name",
+        "description": "What this phase accomplishes",
+        "collect": [
+          "Required input 1",
+          "Required input 2"
+        ],
+        "focusAreas": [
+          "Focus area 1",
+          "Focus area 2"
+        ],
+        "steps": [
+          {
+            "instruction": "Step instruction",
+            "details": "Additional details about the step",
+            "checklist": [
+              "Checklist item 1",
+              "Checklist item 2"
+            ]
+          }
+        ],
+        "outputs": [
+          "Expected output 1",
+          "Expected output 2"
+        ]
+      }
+    ]
+  },
+  "codeSmells": [
+    {
+      "id": "smell-id",
+      "name": "Code Smell Name",
+      "description": "What this code smell indicates",
+      "severity": "high",
+      "pattern": {
+        "description": "How to identify this smell",
+        "example": "// Code example showing the problem"
+      },
+      "fix": {
+        "description": "How to fix this smell",
+        "example": "// Code example showing the solution"
+      }
+    }
+  ],
+  "references": [
+    {
+      "title": "Reference Title",
+      "path": "references/reference-file.md"
+    }
+  ],
+  "outputs": {
+    "metricsTable": true,
+    "issueRanking": true,
+    "fixProposals": true
+  }
+}

@@ -1,0 +1,148 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Denetim Plugin Schema",
+  "description": "Schema for audit/checklist plugins",
+  "type": "object",
+  "required": ["id", "name", "version", "workflow"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique plugin identifier"
+    },
+    "name": {
+      "type": "string",
+      "description": "Human-readable plugin name"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$",
+      "description": "Semantic version"
+    },
+    "description": {
+      "type": "string",
+      "description": "Plugin description"
+    },
+    "author": {
+      "type": "string"
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "workflow": {
+      "type": "object",
+      "required": ["decisionTree", "phases"],
+      "properties": {
+        "decisionTree": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["condition", "action"],
+            "properties": {
+              "condition": { "type": "string" },
+              "action": { "type": "string" },
+              "nextPhase": { "type": "string" }
+            }
+          }
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/phase"
+          }
+        }
+      }
+    },
+    "codeSmells": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/codeSmell"
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["title", "path"],
+        "properties": {
+          "title": { "type": "string" },
+          "path": { "type": "string" },
+          "url": { "type": "string" }
+        }
+      }
+    },
+    "outputs": {
+      "type": "object",
+      "properties": {
+        "metricsTable": { "type": "boolean" },
+        "issueRanking": { "type": "boolean" },
+        "fixProposals": { "type": "boolean" }
+      }
+    }
+  },
+  "definitions": {
+    "phase": {
+      "type": "object",
+      "required": ["id", "name", "steps"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "collect": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "focusAreas": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["instruction"],
+            "properties": {
+              "instruction": { "type": "string" },
+              "details": { "type": "string" },
+              "checklist": {
+                "type": "array",
+                "items": { "type": "string" }
+              }
+            }
+          }
+        },
+        "outputs": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
+      }
+    },
+    "codeSmell": {
+      "type": "object",
+      "required": ["id", "name", "pattern", "fix"],
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "pattern": {
+          "type": "object",
+          "properties": {
+            "description": { "type": "string" },
+            "example": { "type": "string" }
+          }
+        },
+        "fix": {
+          "type": "object",
+          "properties": {
+            "description": { "type": "string" },
+            "example": { "type": "string" }
+          }
+        },
+        "severity": {
+          "type": "string",
+          "enum": ["low", "medium", "high", "critical"]
+        }
+      }
+    }
+  }
+}
